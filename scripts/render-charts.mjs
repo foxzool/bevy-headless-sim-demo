@@ -517,13 +517,167 @@ function buildPerfHtml({ lang }) {
 </html>`;
 }
 
+function buildXCover5x2Html() {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1500px;
+    height: 600px;
+    background: #111318;
+    color: #f6f4ef;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+    padding: 44px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tag {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #f6f4ef;
+    background: #232732;
+    border: 1.5px solid #3a4050;
+    padding: 8px 20px;
+    border-radius: 999px;
+  }
+  .sub {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 22px;
+    color: #a6adbb;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 36px;
+    flex: 1;
+    margin: 26px 0 22px;
+  }
+  .panel {
+    background: #1a1e27;
+    border: 2px solid #2d3342;
+    border-radius: 18px;
+    padding: 32px 38px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kicker {
+    font-size: 22px;
+    font-weight: 700;
+    color: #a6adbb;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .compare {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    margin: 10px 0;
+  }
+  .num-bad {
+    font-size: 86px;
+    font-weight: 900;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: #ff6b4a;
+    line-height: 1;
+  }
+  .arrow {
+    font-size: 56px;
+    font-weight: 800;
+    color: #6b7280;
+  }
+  .num-good {
+    font-size: 92px;
+    font-weight: 900;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: #34d399;
+    line-height: 1;
+  }
+  .num-fast {
+    font-size: 92px;
+    font-weight: 900;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: #60a5fa;
+    line-height: 1;
+  }
+  .note {
+    font-size: 24px;
+    color: #e2e6ee;
+    line-height: 1.35;
+  }
+  .note strong { color: #ffffff; }
+  .pill-fast {
+    display: inline-block;
+    margin-left: 14px;
+    background: rgba(52, 211, 153, 0.16);
+    color: #34d399;
+    border: 1.5px solid #34d399;
+    border-radius: 10px;
+    padding: 4px 14px;
+    font-size: 28px;
+    font-weight: 800;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    vertical-align: 10px;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 20px;
+    color: #8b93a3;
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="tag">BEVY 0.20.1 · 10,000 HEADLESS RUNS</div>
+    <div class="sub">World + Schedule::run · 14 threads</div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <div class="kicker">Floor 12 Clear Rate (Same Enemy Stats)</div>
+      <div class="compare">
+        <span class="num-bad">${sBase.clear_rate_pct.toFixed(1)}%</span>
+        <span class="arrow">→</span>
+        <span class="num-good">${sPolicy.clear_rate_pct.toFixed(1)}%</span>
+      </div>
+      <div class="note"><strong>4.96 unused potions</strong> left on death → <strong>0.00</strong> with pre-boss healing</div>
+    </div>
+    <div class="panel">
+      <div class="kicker">10,000 Deterministic Runs Wall Time</div>
+      <div class="compare">
+        <span class="num-fast">${perf.direct_schedule_parallel_ms.toFixed(1)}ms</span>
+        <span class="pill-fast">${perf.direct_schedule_speedup.toFixed(0)}x</span>
+      </div>
+      <div class="note"><strong>${Math.round(perf.direct_schedule_parallel_runs_per_sec).toLocaleString('en-US')} runs/s</strong> bypassing Main schedule overhead</div>
+    </div>
+  </div>
+  <div class="foot">
+    <span>foxzool/bevy-headless-sim-demo</span>
+    <span>Deterministic SplitMix64 seeds 0..10000</span>
+  </div>
+</body>
+</html>`;
+}
+
 async function main() {
   const browser = await chromium.launch();
   try {
     const jobs = [
       { file: 'sim-comparison-zh.png', width: 1600, height: 900, html: buildComparisonHtml({ lang: 'zh', width: 1600, height: 900 }) },
       { file: 'sim-comparison-en.png', width: 1600, height: 900, html: buildComparisonHtml({ lang: 'en', width: 1600, height: 900 }) },
-      { file: 'sim-comparison-x-en.png', width: 1500, height: 600, html: buildComparisonHtml({ lang: 'en', width: 1500, height: 600, compact5x2: true }) },
+      { file: 'sim-comparison-x-en.png', width: 1500, height: 600, html: buildXCover5x2Html() },
       { file: 'app-reuse-perf-zh.png', width: 1400, height: 760, html: buildPerfHtml({ lang: 'zh' }) },
       { file: 'app-reuse-perf-en.png', width: 1400, height: 760, html: buildPerfHtml({ lang: 'en' }) },
     ];
